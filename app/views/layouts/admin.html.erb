@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <title>CRM · <%= content_for(:title) || "Capital · Bogotá" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="admin-body">
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <div class="admin-brand__name">Capital<span>·</span>Bogotá</div>
+        <div class="admin-brand__sub">CRM Editorial</div>
+      </div>
+      <nav class="admin-nav">
+        <div class="admin-nav__group">Contenido</div>
+        <%= link_to "Dashboard", admin_root_path, class: "admin-nav__link #{'is-active' if current_page?(admin_root_path)}" %>
+        <%= link_to "Configuración del sitio", edit_admin_site_path, class: "admin-nav__link #{'is-active' if controller_name == 'sites'}" %>
+
+        <div class="admin-nav__group">Estructura</div>
+        <%= link_to "Puntos de interés", admin_pois_path, class: "admin-nav__link #{'is-active' if controller_name == 'pois' || controller_name == 'poi_images'}" %>
+        <%= link_to "Categorías", admin_categories_path, class: "admin-nav__link #{'is-active' if controller_name == 'categories'}" %>
+        <%= link_to "Métricas hero", admin_metrics_path, class: "admin-nav__link #{'is-active' if controller_name == 'metrics'}" %>
+        <%= link_to "Etiquetas del mapa", admin_map_labels_path, class: "admin-nav__link #{'is-active' if controller_name == 'map_labels'}" %>
+        <%= link_to "Columnas footer", admin_footer_columns_path, class: "admin-nav__link #{'is-active' if controller_name == 'footer_columns'}" %>
+
+        <div class="admin-nav__group">Vista pública</div>
+        <%= link_to "↗ Ver landing", root_path, class: "admin-nav__link", target: "_blank" %>
+      </nav>
+    </aside>
+
+    <main class="admin-main">
+      <% if notice %>
+        <div class="admin-flash admin-flash--success"><%= notice %></div>
+      <% end %>
+      <% if alert %>
+        <div class="admin-flash admin-flash--alert"><%= alert %></div>
+      <% end %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,87 @@
+<div class="admin-page__head">
+  <div>
+    <div class="admin-page__sub">Resumen editorial</div>
+    <h1 class="admin-page__title">Capital · <em>Bogotá</em></h1>
+  </div>
+  <div class="admin-actions">
+    <%= link_to "Editar configuración", edit_admin_site_path, class: "btn" %>
+    <%= link_to "Ver landing →", root_path, class: "btn btn--primary", target: "_blank" %>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-card__label">Puntos de interés</div>
+    <div class="stat-card__value"><%= @poi_count %></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card__label">Publicados</div>
+    <div class="stat-card__value"><%= @published_count %></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card__label">Categorías</div>
+    <div class="stat-card__value"><%= @category_count %></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card__label">Imágenes</div>
+    <div class="stat-card__value"><%= @image_count %></div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2 class="panel__head">Editado recientemente</h2>
+  <div class="panel__sub">Últimos puntos modificados</div>
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Punto</th>
+        <th>Categoría</th>
+        <th>Barrio</th>
+        <th>Modificado</th>
+        <th class="col-actions"></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @recent_pois.each do |p| %>
+        <tr>
+          <td><strong><%= p.name %></strong></td>
+          <td><span class="tag"><%= p.category.label %></span></td>
+          <td><%= p.neighborhood %></td>
+          <td><%= time_ago_in_words(p.updated_at) %> atrás</td>
+          <td class="col-actions">
+            <%= link_to "Editar", edit_admin_poi_path(p), class: "btn btn--small" %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="panel">
+  <h2 class="panel__head">Categorías</h2>
+  <div class="panel__sub">Filtros que aparecen en el mapa</div>
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Etiqueta</th>
+        <th>Slug</th>
+        <th>Color</th>
+        <th>Puntos</th>
+        <th class="col-actions"></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @categories.each do |c| %>
+        <tr>
+          <td><strong><%= c.label %></strong></td>
+          <td><code><%= c.slug %></code></td>
+          <td><span class="swatch" style="background: <%= c.color %>;"></span><%= c.color %></td>
+          <td><%= c.pois.count %></td>
+          <td class="col-actions">
+            <%= link_to "Editar", edit_admin_category_path(c), class: "btn btn--small" %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

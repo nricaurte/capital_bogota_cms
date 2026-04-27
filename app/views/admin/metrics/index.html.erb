@@ -1,0 +1,31 @@
+<div class="admin-page__head">
+  <div>
+    <div class="admin-page__sub">Hero · métricas de la ciudad</div>
+    <h1 class="admin-page__title"><em>Métricas</em></h1>
+  </div>
+  <div class="admin-actions">
+    <%= link_to "+ Nueva métrica", new_admin_metric_path, class: "btn btn--primary" %>
+  </div>
+</div>
+
+<table class="admin-table">
+  <thead>
+    <tr><th>Etiqueta</th><th>Valor</th><th>Orden</th><th class="col-actions"></th></tr>
+  </thead>
+  <tbody>
+    <% @metrics.each do |m| %>
+      <tr>
+        <td><%= m.label %></td>
+        <td><strong><%= m.value %></strong></td>
+        <td><%= m.position %></td>
+        <td class="col-actions">
+          <%= link_to "Editar", edit_admin_metric_path(m), class: "btn btn--small" %>
+          <%= button_to "Eliminar", admin_metric_path(m), method: :delete,
+              form: { style: "display:inline;" },
+              data: { turbo_confirm: "¿Eliminar?" },
+              class: "btn btn--small btn--danger" %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

@@ -1,0 +1,178 @@
+<div class="admin-page__head">
+  <div>
+    <div class="admin-page__sub">Configuración global</div>
+    <h1 class="admin-page__title">Editar el <em>sitio</em></h1>
+  </div>
+  <div class="admin-actions">
+    <%= link_to "Cancelar", admin_root_path, class: "btn btn--ghost" %>
+  </div>
+</div>
+
+<%= form_with model: @site, url: admin_site_path, method: :patch, class: "form" do |f| %>
+  <% if @site.errors.any? %>
+    <div class="field-error">
+      <strong>Hay errores en el formulario:</strong>
+      <ul><% @site.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul>
+    </div>
+  <% end %>
+
+  <div class="panel">
+    <h2 class="panel__head">Marca y navegación</h2>
+    <div class="panel__sub">Identidad y enlaces de la barra superior</div>
+    <div class="form-row form-row--2">
+      <div class="form-group">
+        <label class="form-group__label">Nombre del sitio</label>
+        <%= f.text_field :name, class: "form-control" %>
+      </div>
+      <div class="form-group">
+        <label class="form-group__label">Idioma</label>
+        <%= f.text_field :locale, class: "form-control" %>
+      </div>
+    </div>
+    <div class="form-row form-row--2">
+      <div class="form-group">
+        <label class="form-group__label">Marca (con · separador)</label>
+        <%= f.text_field :brand_name, class: "form-control" %>
+        <div class="form-group__hint">Ej: <code>Capital·Bogotá</code></div>
+      </div>
+      <div class="form-group">
+        <label class="form-group__label">Acento por defecto</label>
+        <%= f.select :brand_accent, @site.accent_palette.map { |a| [ a["label"], a["key"] ] }, {}, class: "form-control" %>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-group__label">Enlaces de navegación (uno por línea)</label>
+      <%= text_area_tag "site[nav_links_text]", Array(@site.nav_links).join("\n"), class: "form-control", rows: 4 %>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2 class="panel__head">Hero</h2>
+    <div class="panel__sub">Sección de bienvenida — titular editorial gigante</div>
+    <div class="form-group">
+      <label class="form-group__label">Eyebrow / kicker</label>
+      <%= f.text_field :hero_eyebrow, class: "form-control" %>
+    </div>
+    <div class="form-row form-row--3">
+      <div class="form-group">
+        <label class="form-group__label">Título · línea 1</label>
+        <%= f.text_field :hero_title_line1, class: "form-control" %>
+      </div>
+      <div class="form-group">
+        <label class="form-group__label">Título · línea 2 (en cursiva)</label>
+        <%= f.text_field :hero_title_emphasis, class: "form-control" %>
+      </div>
+      <div class="form-group">
+        <label class="form-group__label">Título · línea 3</label>
+        <%= f.text_field :hero_title_line3, class: "form-control" %>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-group__label">Subtítulo</label>
+      <%= f.text_area :hero_subtitle, class: "form-control", rows: 3 %>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2 class="panel__head">Mapa (Cap. 01)</h2>
+    <div class="panel__sub">Encabezado y descripción de la sección del mapa</div>
+    <div class="form-row form-row--2">
+      <div class="form-group">
+        <label class="form-group__label">Eyebrow</label>
+        <%= f.text_field :map_section_eyebrow, class: "form-control" %>
+      </div>
+      <div class="form-group">
+        <label class="form-group__label">Tema del mapa</label>
+        <%= f.select :map_theme, [ [ "Papel", "papel" ], [ "Oscuro", "oscuro" ] ], {}, class: "form-control" %>
+      </div>
+    </div>
+    <div class="form-row form-row--2">
+      <div class="form-group">
+        <label class="form-group__label">Título · pre</label>
+        <%= f.text_field :map_section_title_pre, class: "form-control" %>
+      </div>
+      <div class="form-group">
+        <label class="form-group__label">Título · énfasis (cursiva)</label>
+        <%= f.text_field :map_section_title_emphasis, class: "form-control" %>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-group__label">Descripción</label>
+      <%= f.text_area :map_section_description, class: "form-control", rows: 2 %>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2 class="panel__head">Grid de puntos (Cap. 02)</h2>
+    <div class="panel__sub">Encabezado del listado editorial</div>
+    <div class="form-row form-row--3">
+      <div class="form-group">
+        <label class="form-group__label">Eyebrow</label>
+        <%= f.text_field :grid_section_eyebrow, class: "form-control" %>
+      </div>
+      <div class="form-group">
+        <label class="form-group__label">Título · pre</label>
+        <%= f.text_field :grid_section_title_pre, class: "form-control" %>
+      </div>
+      <div class="form-group">
+        <label class="form-group__label">Título · énfasis</label>
+        <%= f.text_field :grid_section_title_emphasis, class: "form-control" %>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-group__label">Descripción</label>
+      <%= f.text_area :grid_section_description, class: "form-control", rows: 2 %>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2 class="panel__head">Itinerario (Cap. 03)</h2>
+    <div class="panel__sub">Encabezado del planificador de ruta</div>
+    <div class="form-row form-row--3">
+      <div class="form-group">
+        <label class="form-group__label">Eyebrow</label>
+        <%= f.text_field :route_section_eyebrow, class: "form-control" %>
+      </div>
+      <div class="form-group">
+        <label class="form-group__label">Título · pre</label>
+        <%= f.text_field :route_section_title_pre, class: "form-control" %>
+      </div>
+      <div class="form-group">
+        <label class="form-group__label">Título · énfasis</label>
+        <%= f.text_field :route_section_title_emphasis, class: "form-control" %>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-group__label">Descripción</label>
+      <%= f.text_area :route_section_description, class: "form-control", rows: 2 %>
+    </div>
+    <div class="form-group">
+      <label class="form-group__label">Mensaje del estado vacío</label>
+      <%= f.text_area :route_empty_message, class: "form-control", rows: 2 %>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2 class="panel__head">Footer</h2>
+    <div class="panel__sub">Pie editorial y créditos</div>
+    <div class="form-group">
+      <label class="form-group__label">Tagline (cursiva editorial)</label>
+      <%= f.text_area :footer_tagline, class: "form-control", rows: 2 %>
+    </div>
+    <div class="form-row form-row--2">
+      <div class="form-group">
+        <label class="form-group__label">Copyright</label>
+        <%= f.text_field :footer_copyright, class: "form-control" %>
+      </div>
+      <div class="form-group">
+        <label class="form-group__label">Edición</label>
+        <%= f.text_field :footer_edition, class: "form-control" %>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <%= f.submit "Guardar cambios", class: "btn btn--primary" %>
+    <%= link_to "Ver landing", root_path, class: "btn", target: "_blank" %>
+  </div>
+<% end %>

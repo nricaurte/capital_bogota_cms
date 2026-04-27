@@ -1,0 +1,62 @@
+<div class="admin-page__head">
+  <div>
+    <div class="admin-page__sub">Capítulo 02 · Los veinte</div>
+    <h1 class="admin-page__title">Puntos de <em>interés</em></h1>
+  </div>
+  <div class="admin-actions">
+    <%= link_to "+ Nuevo punto", new_admin_poi_path, class: "btn btn--primary" %>
+  </div>
+</div>
+
+<%= form_with url: admin_pois_path, method: :get, class: "search-bar" do %>
+  <%= text_field_tag :q, params[:q], placeholder: "Buscar por nombre…", class: "form-control", style: "max-width: 320px;" %>
+  <%= select_tag :category_id,
+        options_from_collection_for_select(@categories, :id, :label, params[:category_id]),
+        prompt: "Todas las categorías" %>
+  <%= submit_tag "Filtrar", class: "btn btn--small" %>
+  <% if params[:q].present? || params[:category_id].present? %>
+    <%= link_to "Limpiar", admin_pois_path, class: "btn btn--ghost btn--small" %>
+  <% end %>
+<% end %>
+
+<table class="admin-table">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Nombre</th>
+      <th>Categoría</th>
+      <th>Barrio</th>
+      <th>Coords</th>
+      <th>Imágenes</th>
+      <th>Estado</th>
+      <th class="col-actions"></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @pois.each_with_index do |p, i| %>
+      <tr>
+        <td><%= p.position || (i + 1) %></td>
+        <td><strong><%= p.name %></strong><br><span style="font-size: 11px; color: #80765e;"><code><%= p.slug %></code></span></td>
+        <td><span class="tag" style="background: <%= p.category.color %>20; color: <%= p.category.color %>;"><%= p.category.label %></span></td>
+        <td><%= p.neighborhood %></td>
+        <td><%= p.x %>, <%= p.y %></td>
+        <td><%= p.poi_images.size %></td>
+        <td>
+          <% if p.published %>
+            <span class="tag tag--ok">Publicado</span>
+          <% else %>
+            <span class="tag tag--warn">Borrador</span>
+          <% end %>
+        </td>
+        <td class="col-actions">
+          <%= link_to "Ver", admin_poi_path(p), class: "btn btn--small" %>
+          <%= link_to "Editar", edit_admin_poi_path(p), class: "btn btn--small" %>
+          <%= button_to "Eliminar", admin_poi_path(p), method: :delete,
+              data: { turbo_confirm: "¿Eliminar #{p.name}?" },
+              class: "btn btn--small btn--danger",
+              form: { style: "display:inline;" } %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

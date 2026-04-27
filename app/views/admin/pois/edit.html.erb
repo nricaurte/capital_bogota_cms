@@ -1,0 +1,10 @@
+<div class="admin-page__head">
+  <div>
+    <div class="admin-page__sub">Editar punto · <%= @poi.category.label %></div>
+    <h1 class="admin-page__title"><em><%= @poi.name %></em></h1>
+  </div>
+  <div class="admin-actions">
+    <%= link_to "Ver en landing", "#{root_path}#map", class: "btn", target: "_blank" %>
+  </div>
+</div>
+<%= render "form", poi: @poi %>

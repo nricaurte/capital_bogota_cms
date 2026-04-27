@@ -1,0 +1,25 @@
+<%= form_with model: [ :admin, metric ], class: "form" do |f| %>
+  <% if metric.errors.any? %>
+    <div class="field-error"><ul><% metric.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul></div>
+  <% end %>
+  <div class="panel">
+    <div class="form-row form-row--3">
+      <div class="form-group">
+        <label class="form-group__label">Etiqueta</label>
+        <%= f.text_field :label, class: "form-control" %>
+      </div>
+      <div class="form-group">
+        <label class="form-group__label">Valor</label>
+        <%= f.text_field :value, class: "form-control" %>
+      </div>
+      <div class="form-group">
+        <label class="form-group__label">Orden</label>
+        <%= f.number_field :position, class: "form-control" %>
+      </div>
+    </div>
+  </div>
+  <div class="form-actions">
+    <%= f.submit (metric.persisted? ? "Guardar" : "Crear"), class: "btn btn--primary" %>
+    <%= link_to "Cancelar", admin_metrics_path, class: "btn btn--ghost" %>
+  </div>
+<% end %>

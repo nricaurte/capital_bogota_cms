@@ -1,0 +1,132 @@
+<%= form_with model: [ :admin, poi ], class: "form" do |f| %>
+  <% if poi.errors.any? %>
+    <div class="field-error">
+      <strong>Hay errores:</strong>
+      <ul><% poi.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul>
+    </div>
+  <% end %>
+
+  <div class="poi-form-grid">
+    <div>
+      <div class="panel">
+        <h2 class="panel__head">Identidad</h2>
+        <div class="panel__sub">Nombre, slug y categoría</div>
+        <div class="form-row form-row--2">
+          <div class="form-group">
+            <label class="form-group__label">Nombre</label>
+            <%= f.text_field :name, class: "form-control" %>
+          </div>
+          <div class="form-group">
+            <label class="form-group__label">Slug</label>
+            <%= f.text_field :slug, class: "form-control" %>
+            <div class="form-group__hint">Identificador único en URL</div>
+          </div>
+        </div>
+        <div class="form-row form-row--2">
+          <div class="form-group">
+            <label class="form-group__label">Categoría</label>
+            <%= f.collection_select :category_id, Category.ordered, :id, :label, {}, class: "form-control" %>
+          </div>
+          <div class="form-group">
+            <label class="form-group__label">Barrio / zona</label>
+            <%= f.text_field :neighborhood, class: "form-control" %>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel__head">Ficha editorial</h2>
+        <div class="panel__sub">Texto que aparece en la card y modal</div>
+        <div class="form-group">
+          <label class="form-group__label">Blurb (resumen corto)</label>
+          <%= f.text_area :blurb, class: "form-control", rows: 3 %>
+        </div>
+        <div class="form-group">
+          <label class="form-group__label">Dato curioso</label>
+          <%= f.text_area :fact, class: "form-control", rows: 3 %>
+        </div>
+        <div class="form-group">
+          <label class="form-group__label">Cómo llegar</label>
+          <%= f.text_area :how_to_arrive, class: "form-control", rows: 3 %>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel__head">Imágenes</h2>
+        <div class="panel__sub">Galería del modal — usa URLs absolutas (Unsplash, etc.)</div>
+        <div class="image-list">
+          <%= f.fields_for :poi_images do |img| %>
+            <div class="image-row">
+              <% if img.object.url.present? %>
+                <img src="<%= img.object.url %>" alt="" loading="lazy">
+              <% else %>
+                <div style="width:80px; height:80px; background:#efe8d6; display:flex; align-items:center; justify-content:center; font-size: 9px; color: #80765e; letter-spacing: 1.5px;">SIN IMG</div>
+              <% end %>
+              <div>
+                <%= img.text_field :url, placeholder: "https://images.unsplash.com/...", class: "form-control" %>
+                <div class="image-row__url"><%= img.object.url %></div>
+              </div>
+              <%= img.number_field :position, class: "form-control", placeholder: "Orden" %>
+              <div>
+                <% if img.object.persisted? %>
+                  <label style="display: flex; align-items: center; gap: 6px; font-size: 11px;">
+                    <%= img.check_box :_destroy %> Eliminar
+                  </label>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+        <p class="form-group__hint" style="margin-top: 12px;">Para añadir más imágenes, guarda y vuelve a editar.</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h2 class="panel__head">Datos prácticos</h2>
+        <div class="form-group">
+          <label class="form-group__label">Dirección</label>
+          <%= f.text_field :address, class: "form-control" %>
+        </div>
+        <div class="form-group">
+          <label class="form-group__label">Horario</label>
+          <%= f.text_field :hours, class: "form-control" %>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel__head">Posición en el mapa</h2>
+        <div class="panel__sub">Coordenadas en el lienzo SVG (0–1000 x · 0–700 y)</div>
+        <div class="form-row form-row--2">
+          <div class="form-group">
+            <label class="form-group__label">X</label>
+            <%= f.number_field :x, class: "form-control", min: 0, max: 1000 %>
+          </div>
+          <div class="form-group">
+            <label class="form-group__label">Y</label>
+            <%= f.number_field :y, class: "form-control", min: 0, max: 700 %>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-group__label">Orden / posición</label>
+          <%= f.number_field :position, class: "form-control" %>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel__head">Estado</h2>
+        <div class="form-group">
+          <label style="display: flex; align-items: center; gap: 8px;">
+            <%= f.check_box :published %>
+            <span>Publicado en el landing</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <%= f.submit (poi.persisted? ? "Guardar cambios" : "Crear punto"), class: "btn btn--primary" %>
+    <%= link_to "Cancelar", admin_pois_path, class: "btn btn--ghost" %>
+  </div>
+<% end %>
