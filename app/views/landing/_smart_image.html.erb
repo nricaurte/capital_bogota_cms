@@ -1,0 +1,35 @@
+<%
+  bg = category.fallback_bg
+  fg = category.fallback_fg
+  pattern_id = "stripes-#{name.parameterize}-#{SecureRandom.hex(2)}"
+%>
+<div class="smart-image"
+     style="position: absolute; inset: 0; background: <%= bg %>;"
+     data-controller="smart-image"
+     data-smart-image-bg-value="<%= bg %>"
+     data-smart-image-fg-value="<%= fg %>"
+     data-smart-image-name-value="<%= name %>">
+  <% if url.present? %>
+    <img src="<%= url %>" alt="<%= name %>"
+         loading="lazy"
+         data-smart-image-target="img"
+         style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 400ms;">
+  <% end %>
+  <div class="poi-fallback"
+       data-smart-image-target="fallback"
+       style="background: <%= bg %>; color: <%= fg %>; <%= 'display:none;' if url.present? %>">
+    <svg class="poi-fallback__pattern" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <pattern id="<%= pattern_id %>" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="<%= fg %>" stroke-width="1"/>
+        </pattern>
+      </defs>
+      <rect width="100" height="100" fill="url(#<%= pattern_id %>)"/>
+    </svg>
+    <div class="poi-fallback__inner">
+      <div class="poi-fallback__kicker">Fotografía</div>
+      <div class="poi-fallback__title"><%= name %></div>
+      <div class="poi-fallback__rule" style="background: <%= fg %>;"></div>
+    </div>
+  </div>
+</div>

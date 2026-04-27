@@ -1,0 +1,37 @@
+<%
+  palette = map_palette(site.map_theme)
+  dark = palette[:dark]
+%>
+<section class="map-section <%= "map-section--dark" if dark %>" id="map" data-landing-target="mapSection">
+  <div class="map-section__inner">
+    <div class="map-section__head">
+      <div>
+        <div class="section__eyebrow"><%= site.map_section_eyebrow %></div>
+        <h2 class="section__title">
+          <%= site.map_section_title_pre %>
+          <em><%= site.map_section_title_emphasis %></em>
+        </h2>
+      </div>
+      <div class="map-section__intro"><%= site.map_section_description %></div>
+    </div>
+
+    <div class="filters" data-landing-target="filters">
+      <button class="filter" data-action="landing#filter" data-category="all" data-active="true">Todos</button>
+      <% categories.each do |c| %>
+        <button class="filter" data-action="landing#filter" data-category="<%= c.slug %>"><%= c.label %></button>
+      <% end %>
+    </div>
+
+    <div class="map-canvas">
+      <%= render "landing/map_svg", site: site, pois: pois, accent: accent, palette: palette %>
+    </div>
+
+    <div class="map-legend">
+      <div>Fig. 01 — Bogotá y sus alrededores. Coordenadas aproximadas.</div>
+      <div class="map-legend__items">
+        <span>→ <%= pois.size %> puntos</span>
+        <span>→ Escala 1:50.000</span>
+      </div>
+    </div>
+  </div>
+</section>

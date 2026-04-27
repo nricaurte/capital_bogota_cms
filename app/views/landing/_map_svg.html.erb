@@ -1,0 +1,139 @@
+<%
+  paper        = palette[:paper]
+  grid         = palette[:grid]
+  land         = palette[:land]
+  water        = palette[:water]
+  hill         = palette[:hill]
+  street       = palette[:street]
+  street_major = palette[:street_major]
+  ink          = palette[:ink]
+  ink_soft     = palette[:ink_soft]
+  dark         = palette[:dark]
+%>
+<svg viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" style="background: <%= paper %>;">
+  <defs>
+    <pattern id="cross-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="<%= hill %>" stroke-width="1.2" opacity="0.55"/>
+    </pattern>
+    <filter id="pin-shadow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.5"/>
+      <feOffset dx="0" dy="1.5"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.3"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1000" height="700" fill="<%= paper %>"/>
+
+  <%# Grilla cartográfica %>
+  <g opacity="0.5">
+    <% 20.times do |i| %>
+      <line x1="<%= i * 50 %>" y1="0" x2="<%= i * 50 %>" y2="700" stroke="<%= grid %>" stroke-width="0.5"/>
+    <% end %>
+    <% 14.times do |i| %>
+      <line x1="0" y1="<%= i * 50 %>" x2="1000" y2="<%= i * 50 %>" stroke="<%= grid %>" stroke-width="0.5"/>
+    <% end %>
+  </g>
+
+  <%# Tierra de la sabana %>
+  <path d="M 0 0 L 800 0 L 780 120 L 770 250 L 750 400 L 740 520 L 730 620 L 720 700 L 0 700 Z" fill="<%= land %>"/>
+  <%# Cerros orientales %>
+  <path d="M 800 0 L 1000 0 L 1000 700 L 720 700 L 730 620 L 740 520 L 750 400 L 770 250 L 780 120 Z" fill="url(#cross-hatch)"/>
+  <path d="M 800 0 L 1000 0 L 1000 700 L 720 700 L 730 620 L 740 520 L 750 400 L 770 250 L 780 120 Z" fill="<%= hill %>" fill-opacity="0.35"/>
+  <path d="M 800 0 Q 790 60 780 120 T 770 250 T 750 400 T 740 520 T 730 620 T 720 700"
+        stroke="<%= street_major %>" stroke-width="1.2" fill="none" opacity="0.8"/>
+
+  <%# Humedales %>
+  <ellipse cx="280" cy="200" rx="42" ry="18" fill="<%= water %>" opacity="0.7"/>
+  <ellipse cx="150" cy="450" rx="55" ry="22" fill="<%= water %>" opacity="0.7"/>
+  <ellipse cx="420" cy="340" rx="28" ry="14" fill="<%= water %>" opacity="0.6"/>
+
+  <%# Río Bogotá %>
+  <path d="M 60 0 Q 70 200 50 400 T 80 700" stroke="<%= water %>" stroke-width="6" fill="none" opacity="0.7"/>
+
+  <%# Avenidas principales %>
+  <g stroke="<%= street_major %>" stroke-width="1.6" fill="none" opacity="0.85">
+    <path d="M 640 0 Q 645 200 650 400 T 660 700"/>
+    <path d="M 520 0 Q 515 200 510 400 T 505 700"/>
+    <path d="M 340 0 Q 335 200 330 400 T 325 700"/>
+    <path d="M 0 380 Q 300 378 600 382 T 780 390"/>
+    <path d="M 0 260 Q 300 258 600 260 T 770 265"/>
+    <path d="M 0 100 Q 300 102 600 100 T 770 110"/>
+  </g>
+
+  <%# Calles menores %>
+  <g stroke="<%= street %>" stroke-width="0.7" fill="none" opacity="0.6">
+    <% 28.times do |i| %>
+      <line x1="<%= 60 + i * 25 %>" y1="0" x2="<%= 50 + i * 25 %>" y2="700"/>
+    <% end %>
+    <% 18.times do |i| %>
+      <line x1="0" y1="<%= 30 + i * 38 %>" x2="<%= 780 - i * 2 %>" y2="<%= 30 + i * 38 %>"/>
+    <% end %>
+  </g>
+
+  <%# Etiquetas de zona %>
+  <g font-family="'Fraunces', serif" font-style="italic" fill="<%= ink_soft %>" opacity="0.75">
+    <% site.map_labels.each do |lbl| %>
+      <text
+        x="<%= lbl.x %>"
+        y="<%= lbl.y %>"
+        font-size="<%= lbl.font_size %>"
+        letter-spacing="<%= lbl.letter_spacing %>"
+        <%= "transform=\"rotate(#{lbl.rotation} #{lbl.x} #{lbl.y})\"" if lbl.rotation.to_i != 0 %>
+      ><%= lbl.text %></text>
+    <% end %>
+  </g>
+
+  <%# Brújula %>
+  <g transform="translate(920, 620)" font-family="'Fraunces', serif" fill="<%= ink %>">
+    <circle r="28" fill="none" stroke="<%= ink %>" stroke-width="0.8" opacity="0.6"/>
+    <path d="M 0 -24 L 5 0 L 0 24 L -5 0 Z" fill="<%= ink %>" opacity="0.85"/>
+    <path d="M 0 -24 L 5 0 L 0 0 Z" fill="<%= accent %>"/>
+    <text x="0" y="-32" font-size="11" text-anchor="middle" font-style="italic">N</text>
+  </g>
+
+  <%# Escala %>
+  <g transform="translate(60, 650)" font-family="'Inter', sans-serif" fill="<%= ink %>">
+    <line x1="0" y1="0" x2="100" y2="0" stroke="<%= ink %>" stroke-width="1.2"/>
+    <line x1="0" y1="-4" x2="0" y2="4" stroke="<%= ink %>" stroke-width="1.2"/>
+    <line x1="50" y1="-3" x2="50" y2="3" stroke="<%= ink %>" stroke-width="1"/>
+    <line x1="100" y1="-4" x2="100" y2="4" stroke="<%= ink %>" stroke-width="1.2"/>
+    <text x="0" y="18" font-size="9">0</text>
+    <text x="50" y="18" font-size="9" text-anchor="middle">2.5 km</text>
+    <text x="100" y="18" font-size="9" text-anchor="middle">5 km</text>
+  </g>
+
+  <%# Título interno %>
+  <g font-family="'Fraunces', serif" fill="<%= ink %>">
+    <text x="60" y="60" font-size="36" font-weight="300" font-style="italic">Bogotá D.C.</text>
+    <text x="62" y="82" font-size="10" font-family="'Inter', sans-serif" letter-spacing="4" fill="<%= ink_soft %>">
+      4°42′N · 74°04′W · 2.640 MSNM
+    </text>
+  </g>
+
+  <%# PINES %>
+  <% pois.each_with_index do |p, idx| %>
+    <g class="map-pin"
+       transform="translate(<%= p.x %>, <%= p.y %>)"
+       data-landing-target="pin"
+       data-pin-id="<%= p.id %>"
+       data-pin-slug="<%= p.slug %>"
+       data-pin-name="<%= p.name %>"
+       data-pin-category="<%= p.category.slug %>"
+       data-action="click->landing#openPoi">
+      <circle class="pin-halo" r="22" fill="<%= accent %>" opacity="0" pointer-events="none">
+        <animate attributeName="r" values="18;26;18" dur="2s" repeatCount="indefinite"/>
+      </circle>
+      <circle class="pin-ring" r="8" fill="<%= paper %>" stroke="<%= accent %>" stroke-width="1.5"/>
+      <circle class="pin-core" r="4" fill="<%= accent %>" filter="url(#pin-shadow)"/>
+      <g class="pin-label" opacity="0" transform="translate(14, -4)" pointer-events="none">
+        <rect x="-2" y="-14" width="<%= p.name.length * 6.5 + 12 %>" height="22" rx="2"
+              fill="<%= dark ? '#0a0a0a' : '#141414' %>" opacity="0.92"/>
+        <text x="4" y="1" font-size="11" font-family="'Inter', sans-serif"
+              fill="<%= paper %>" font-weight="500" letter-spacing="0.3"><%= p.name %></text>
+      </g>
+      <text x="0" y="1.5" font-size="6" font-family="'Inter', sans-serif" font-weight="700"
+            text-anchor="middle" fill="<%= paper %>" pointer-events="none"><%= idx + 1 %></text>
+    </g>
+  <% end %>
+</svg>

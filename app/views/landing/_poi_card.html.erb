@@ -1,0 +1,20 @@
+<article
+  class="poi-card"
+  data-landing-target="card"
+  data-action="click->landing#openCardPoi"
+  data-poi-id="<%= poi.id %>"
+  data-poi-slug="<%= poi.slug %>"
+  data-poi-name="<%= poi.name %>"
+  data-poi-category="<%= poi.category.slug %>">
+  <div class="poi-card__cover">
+    <%= render "landing/smart_image",
+        url: poi.primary_image_url,
+        name: poi.name,
+        category: poi.category,
+        accent: accent %>
+    <div class="poi-card__num">Nº <%= format("%02d", index + 1) %></div>
+  </div>
+  <div class="poi-card__neighborhood"><%= poi.neighborhood %></div>
+  <h3 class="poi-card__title"><%= poi.name %></h3>
+  <p class="poi-card__blurb"><%= poi.blurb %></p>
+</article>

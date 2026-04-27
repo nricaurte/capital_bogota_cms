@@ -1,0 +1,88 @@
+<%
+  accent = @site.accent_color
+  images = @poi.poi_images.to_a
+  cat_label = category_label_for(@poi.category.slug)
+%>
+<div class="modal-backdrop"
+     data-controller="modal gallery"
+     data-modal-target="backdrop"
+     data-action="click->modal#backdropClick keydown@window->modal#keydown keydown@window->gallery#keydown"
+     data-gallery-count-value="<%= images.size %>">
+  <div class="modal-card" data-modal-target="card">
+    <div class="modal-image">
+      <% if images.empty? %>
+        <%= render "landing/smart_image",
+            url: nil,
+            name: @poi.name,
+            category: @poi.category,
+            accent: accent %>
+      <% else %>
+        <div data-gallery-target="frames" style="position: absolute; inset: 0;">
+          <% images.each_with_index do |img, idx| %>
+            <div data-gallery-target="frame" data-index="<%= idx %>"
+                 style="position: absolute; inset: 0; opacity: <%= idx == 0 ? 1 : 0 %>; transition: opacity 300ms;">
+              <%= render "landing/smart_image",
+                  url: img.url,
+                  name: @poi.name,
+                  category: @poi.category,
+                  accent: accent %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+
+      <div class="modal-image__cat"><%= cat_label %></div>
+
+      <% if images.size > 1 %>
+        <button class="gallery-arrow gallery-arrow--left" aria-label="Anterior" data-action="gallery#prev">‹</button>
+        <button class="gallery-arrow gallery-arrow--right" aria-label="Siguiente" data-action="gallery#next">›</button>
+        <div class="gallery-thumbs">
+          <% images.each_with_index do |_, idx| %>
+            <button class="gallery-thumb"
+                    data-gallery-target="thumb"
+                    data-index="<%= idx %>"
+                    data-active="<%= idx == 0 %>"
+                    data-action="gallery#go"></button>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+    <div class="modal-text">
+      <button class="modal-close" aria-label="Cerrar" data-action="modal#close">×</button>
+      <div class="modal-text__neighborhood"><%= @poi.neighborhood %></div>
+      <h2 class="modal-text__title"><%= @poi.name %></h2>
+      <p class="modal-text__blurb"><%= @poi.blurb %></p>
+      <div class="info-grid">
+        <div class="info-field">
+          <div class="info-field__label">Dirección</div>
+          <div class="info-field__value"><%= @poi.address %></div>
+        </div>
+        <div class="info-field">
+          <div class="info-field__label">Horario</div>
+          <div class="info-field__value"><%= @poi.hours %></div>
+        </div>
+      </div>
+      <% if @poi.fact.present? %>
+        <div class="modal-block">
+          <div class="modal-block__label">Dato curioso</div>
+          <p class="modal-block__body"><%= @poi.fact %></p>
+        </div>
+      <% end %>
+      <% if @poi.how_to_arrive.present? %>
+        <div class="modal-block">
+          <div class="modal-block__label">Cómo llegar</div>
+          <p class="modal-block__body"><%= @poi.how_to_arrive %></p>
+        </div>
+      <% end %>
+      <button class="modal-add-route"
+              data-action="landing#addRouteFromModal"
+              data-poi-id="<%= @poi.id %>"
+              data-poi-slug="<%= @poi.slug %>"
+              data-poi-name="<%= @poi.name %>"
+              data-poi-neighborhood="<%= @poi.neighborhood %>"
+              data-poi-address="<%= @poi.address %>">
+        Añadir al itinerario
+      </button>
+    </div>
+  </div>
+</div>

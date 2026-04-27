@@ -1,0 +1,187 @@
+<% content_for :body_class, "landing-page" %>
+<% content_for :title, @site.name %>
+
+<%
+  accent = @site.accent_color
+  pin_index = @pois.each_with_index.map { |p, i| [ p.id, i ] }.to_h
+%>
+
+<div
+  data-controller="landing"
+  data-landing-accent-value="<%= accent %>"
+  data-landing-map-theme-value="<%= @site.map_theme %>"
+  data-landing-pois-value="<%= @pois.map { |p|
+    {
+      id: p.id, slug: p.slug, name: p.name,
+      neighborhood: p.neighborhood, address: p.address
+    }
+  }.to_json %>"
+  style="--accent: <%= accent %>;"
+>
+
+  <%# ===================================== HERO ===================================== %>
+  <section class="hero" id="top">
+    <nav class="hero__nav">
+      <div class="hero__brand">
+        <%= @site.brand_name.split("·").first %><span class="hero__brand-dot">·</span><%= @site.brand_name.split("·").last %>
+      </div>
+      <div class="hero__nav-links">
+        <% Array(@site.nav_links).each do |link| %>
+          <a class="hero__nav-link"><%= link %></a>
+        <% end %>
+      </div>
+    </nav>
+    <div class="hero__body">
+      <div>
+        <div class="hero__eyebrow"><%= @site.hero_eyebrow %></div>
+        <h1 class="hero__title">
+          <%= @site.hero_title_line1 %><br>
+          <em><%= @site.hero_title_emphasis %></em><br>
+          <%= @site.hero_title_line3 %>
+        </h1>
+      </div>
+      <div style="padding-bottom: 40px;">
+        <p class="hero__subtitle"><%= @site.hero_subtitle %></p>
+        <% if @site.metrics.any? %>
+          <div class="metrics">
+            <% @site.metrics.each do |m| %>
+              <div>
+                <div class="metric__value"><%= m.value %></div>
+                <div class="metric__label"><%= m.label %></div>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </section>
+
+  <%# ===================================== MAP ===================================== %>
+  <%= render "landing/map_section", site: @site, pois: @pois, categories: @categories, accent: accent %>
+
+  <%# ===================================== GRID ===================================== %>
+  <section class="grid-section" id="grid">
+    <div class="grid-section__head">
+      <div class="grid-section__head-grid">
+        <div>
+          <div class="section__eyebrow"><%= @site.grid_section_eyebrow %></div>
+          <h2 class="section__title">
+            <%= @site.grid_section_title_pre %>
+            <em><%= @site.grid_section_title_emphasis %></em>.
+          </h2>
+        </div>
+        <p class="grid-section__intro"><%= @site.grid_section_description %></p>
+      </div>
+    </div>
+    <div class="poi-grid" data-landing-target="grid">
+      <% @pois.each do |poi| %>
+        <%= render "landing/poi_card", poi: poi, index: pin_index[poi.id], accent: accent %>
+      <% end %>
+    </div>
+  </section>
+
+  <%# ===================================== ROUTE PLANNER ===================================== %>
+  <section class="route-section" id="route">
+    <div class="route-section__inner">
+      <div class="route-section__head">
+        <div>
+          <div class="section__eyebrow"><%= @site.route_section_eyebrow %></div>
+          <h2 class="section__title">
+            <%= @site.route_section_title_pre %>
+            <em><%= @site.route_section_title_emphasis %></em>
+          </h2>
+        </div>
+        <div class="route-section__intro"><%= @site.route_section_description %></div>
+      </div>
+      <div data-landing-target="routeContainer">
+        <div class="route-empty" data-landing-target="routeEmpty">
+          <%= @site.route_empty_message %>
+        </div>
+        <div class="route-grid" hidden data-landing-target="routeBody">
+          <ol class="route-list" data-landing-target="routeList"></ol>
+          <aside class="route-summary">
+            <div class="route-summary__head">Resumen</div>
+            <div class="route-stat">
+              <div class="route-stat__label">Paradas</div>
+              <div class="route-stat__value" data-landing-target="routeStops">0</div>
+            </div>
+            <div class="route-stat">
+              <div class="route-stat__label">Tiempo entre puntos</div>
+              <div class="route-stat__value" data-landing-target="routeTime">0 min</div>
+            </div>
+            <div class="route-stat">
+              <div class="route-stat__label">Día sugerido</div>
+              <div class="route-stat__value" data-landing-target="routeDays">—</div>
+            </div>
+            <button class="route-clear" data-action="landing#clearRoute">Limpiar ruta</button>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <%# ===================================== FOOTER ===================================== %>
+  <footer class="site-footer">
+    <div class="site-footer__grid">
+      <div>
+        <div class="site-footer__brand">
+          <%= @site.brand_name.split("·").first %><span class="site-footer__brand-dot">·</span><%= @site.brand_name.split("·").last %>
+        </div>
+        <p class="site-footer__tagline"><%= @site.footer_tagline %></p>
+      </div>
+      <% @site.footer_columns.each do |col| %>
+        <div>
+          <div class="footer-col__title"><%= col.title %></div>
+          <% Array(col.items).each do |item| %>
+            <div class="footer-col__item"><%= item %></div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+    <div class="site-footer__legal">
+      <span><%= @site.footer_copyright %></span>
+      <span><%= @site.footer_edition %></span>
+    </div>
+  </footer>
+
+  <%# ===================================== MODAL CONTAINER ===================================== %>
+  <div data-landing-target="modal"></div>
+
+  <%# ===================================== TWEAKS ===================================== %>
+  <div class="tweaks-panel">
+    <div class="tweaks-panel__head">
+      Tweaks
+      <%= link_to "Editar landing", edit_admin_site_path %>
+    </div>
+    <div class="tweak-group">
+      <div class="tweak-group__label">Acento</div>
+      <div style="display: flex; gap: 8px;">
+        <% @site.accent_palette.each do |a| %>
+          <%= button_to update_tweak_admin_site_path,
+              params: { key: "brand_accent", value: a["key"] },
+              method: :post,
+              form: { style: "display:inline;" },
+              data: { turbo: false },
+              class: "tweak-swatch",
+              "data-active": (@site.brand_accent == a["key"]).to_s,
+              style: "background: #{a["value"]};",
+              title: a["label"] do %><% end %>
+        <% end %>
+      </div>
+    </div>
+    <div class="tweak-group">
+      <div class="tweak-group__label">Mapa</div>
+      <div style="display: flex; gap: 6px;">
+        <% [ "papel", "oscuro" ].each do |theme| %>
+          <%= button_to theme.capitalize, update_tweak_admin_site_path,
+              params: { key: "map_theme", value: theme },
+              method: :post,
+              form: { style: "display:inline; flex:1;" },
+              data: { turbo: false },
+              class: "tweak-toggle",
+              "data-active": (@site.map_theme == theme).to_s %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
