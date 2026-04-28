@@ -2,7 +2,7 @@ class Admin::CategoriesController < Admin::BaseController
   before_action :set_category, only: %i[edit update destroy]
 
   def index
-    @categories = Category.ordered
+    @categories = Category.left_joins(:pois).group(:id).order(:position).select("categories.*, COUNT(pois.id) AS pois_count")
   end
 
   def new

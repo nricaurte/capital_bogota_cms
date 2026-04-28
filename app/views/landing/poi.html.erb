@@ -4,9 +4,12 @@
   cat_label = category_label_for(@poi.category.slug)
 %>
 <div class="modal-backdrop"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="poi-modal-title"
      data-controller="modal gallery"
      data-modal-target="backdrop"
-     data-action="click->modal#backdropClick keydown@window->modal#keydown keydown@window->gallery#keydown"
+     data-action="click->modal#backdropClick keydown@window->modal#keydown keydown@window->modal#trapTab keydown@window->gallery#keydown"
      data-gallery-count-value="<%= images.size %>">
   <div class="modal-card" data-modal-target="card">
     <div class="modal-image">
@@ -50,7 +53,7 @@
     <div class="modal-text">
       <button class="modal-close" aria-label="Cerrar" data-action="modal#close">×</button>
       <div class="modal-text__neighborhood"><%= @poi.neighborhood %></div>
-      <h2 class="modal-text__title"><%= @poi.name %></h2>
+      <h2 class="modal-text__title" id="poi-modal-title"><%= @poi.name %></h2>
       <p class="modal-text__blurb"><%= @poi.blurb %></p>
       <div class="info-grid">
         <div class="info-field">

@@ -9,7 +9,6 @@ class Admin::PoisController < Admin::BaseController
   end
 
   def show
-    @poi.poi_images.build if @poi.poi_images.empty?
   end
 
   def new

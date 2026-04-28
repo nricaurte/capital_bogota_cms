@@ -1,7 +1,10 @@
 <article
   class="poi-card"
   data-landing-target="card"
-  data-action="click->landing#openCardPoi"
+  data-action="click->landing#openCardPoi keydown.enter->landing#openCardPoi keydown.space->landing#openCardPoi"
+  tabindex="0"
+  role="button"
+  aria-label="Abrir ficha de <%= poi.name %>"
   data-poi-id="<%= poi.id %>"
   data-poi-slug="<%= poi.slug %>"
   data-poi-name="<%= poi.name %>"

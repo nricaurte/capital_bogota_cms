@@ -26,7 +26,7 @@
         <td><code><%= c.slug %></code></td>
         <td><span class="swatch" style="background: <%= c.color %>;"></span><%= c.color %></td>
         <td><%= c.position %></td>
-        <td><%= c.pois.count %></td>
+        <td><%= c.pois_count %></td>
         <td class="col-actions">
           <%= link_to "Editar", edit_admin_category_path(c), class: "btn btn--small" %>
           <%= button_to "Eliminar", admin_category_path(c), method: :delete,
