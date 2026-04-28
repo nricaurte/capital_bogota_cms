@@ -3,14 +3,17 @@ class LandingController < ApplicationController
     @site = Site.current
     @categories = Category.ordered
     @pois = Poi.published.includes(:category, :poi_images).ordered
+
+    if params[:slugs].present?
+      slugs = params[:slugs].split(",")
+      by_slug = Poi.published.where(slug: slugs).index_by(&:slug)
+      @preloaded_route = slugs.map { |s| by_slug[s] }.compact
+    end
   end
 
   def poi
-    @poi = Poi.includes(:category, :poi_images).find_by!(slug: params[:slug])
+    @poi = Poi.published.includes(:category, :poi_images).find_by!(slug: params[:slug])
     @site = Site.current
-    respond_to do |format|
-      format.html { render layout: false }
-      format.turbo_stream
-    end
+    render "landing/poi", layout: false, formats: [ :html ]
   end
 end

@@ -4,6 +4,7 @@ Rails.application.routes.draw do
   root "landing#show"
   get "/landing", to: "landing#show", as: :landing
   get "/pois/:slug", to: "landing#poi", as: :poi_card
+  get "/ruta/:slugs", to: "landing#show", as: :shared_route, constraints: { slugs: /[A-Za-z0-9,\-_]+/ }
 
   namespace :admin do
     root to: "dashboard#index"

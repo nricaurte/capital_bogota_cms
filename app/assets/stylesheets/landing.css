@@ -657,6 +657,18 @@ body.landing-page ::selection { background: var(--accent); color: var(--paper); 
   font-weight: 600;
   cursor: pointer;
 }
+.route-clear:disabled { opacity: 0.4; cursor: not-allowed; }
+.route-share {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed #2a2a2a;
+}
+.route-share .route-clear {
+  margin-top: 0;
+  background: transparent;
+  color: var(--paper);
+  border: 1px solid var(--accent);
+}
 
 /* ----------- FOOTER ----------- */
 .site-footer {

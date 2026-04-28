@@ -4,6 +4,12 @@
 <%
   accent = @site.accent_color
   pin_index = @pois.each_with_index.map { |p, i| [ p.id, i ] }.to_h
+  preloaded_route_json = if @preloaded_route.present?
+    @preloaded_route.map { |p|
+      { id: p.id, slug: p.slug, name: p.name,
+        neighborhood: p.neighborhood, address: p.address }
+    }.to_json
+  end
 %>
 
 <div
@@ -16,6 +22,7 @@
       neighborhood: p.neighborhood, address: p.address
     }
   }.to_json %>"
+  <% if preloaded_route_json %>data-landing-preloaded-route-value="<%= preloaded_route_json %>"<% end %>
   style="--accent: <%= accent %>;"
 >
 
@@ -27,7 +34,15 @@
       </div>
       <div class="hero__nav-links">
         <% Array(@site.nav_links).each do |link| %>
-          <a class="hero__nav-link"><%= link %></a>
+          <%
+            href = case link.to_s.strip
+                   when "El mapa"     then "#map"
+                   when "Los 20"      then "#grid"
+                   when "Itinerario"  then "#route"
+                   else "#top"
+                   end
+          %>
+          <a class="hero__nav-link" href="<%= href %>"><%= link %></a>
         <% end %>
       </div>
     </nav>
@@ -114,6 +129,9 @@
               <div class="route-stat__value" data-landing-target="routeDays">—</div>
             </div>
             <button class="route-clear" data-action="landing#clearRoute">Limpiar ruta</button>
+            <div class="route-share">
+              <button class="route-clear" data-action="landing#copyRouteLink" data-landing-target="copyRouteLink">Copiar enlace</button>
+            </div>
           </aside>
         </div>
       </div>

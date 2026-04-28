@@ -4,18 +4,35 @@ export default class extends Controller {
   static targets = [
     "filters", "pin", "card", "modal",
     "routeContainer", "routeEmpty", "routeBody", "routeList",
-    "routeStops", "routeTime", "routeDays", "mapSection"
+    "routeStops", "routeTime", "routeDays", "mapSection", "copyRouteLink"
   ]
   static values = {
     accent: String,
     mapTheme: String,
-    pois: Array
+    pois: Array,
+    preloadedRoute: Array
   }
 
   connect() {
     this.activeCategory = "all"
     this.routeIds = JSON.parse(localStorage.getItem("bogota.route") || "[]")
-    this.renderRoute()
+
+    if (this.hasPreloadedRouteValue && this.preloadedRouteValue.length > 0) {
+      this.routeIds = this.preloadedRouteValue.map(r => ({
+        id: String(r.id),
+        slug: r.slug,
+        name: r.name,
+        neighborhood: r.neighborhood,
+        address: r.address
+      }))
+      this._persistRoute()
+      this.renderRoute()
+      requestAnimationFrame(() => {
+        document.getElementById("route")?.scrollIntoView({ behavior: "smooth", block: "start" })
+      })
+    } else {
+      this.renderRoute()
+    }
   }
 
   filter(event) {
@@ -49,6 +66,7 @@ export default class extends Controller {
   }
 
   openCardPoi(event) {
+    if (event.type === "keydown" && event.key === " ") event.preventDefault()
     const slug = event.currentTarget.dataset.poiSlug
     this.fetchPoi(slug)
   }
@@ -108,6 +126,17 @@ export default class extends Controller {
     this.renderRoute()
   }
 
+  copyRouteLink(event) {
+    const btn = event.currentTarget
+    if (this.routeIds.length === 0) return
+    const slugs = this.routeIds.map(r => r.slug).filter(Boolean).join(",")
+    const url = `${location.origin}/ruta/${slugs}`
+    navigator.clipboard.writeText(url)
+    const original = btn.textContent
+    btn.textContent = "¡Copiado!"
+    setTimeout(() => { btn.textContent = original }, 1500)
+  }
+
   _persistRoute() {
     localStorage.setItem("bogota.route", JSON.stringify(this.routeIds))
   }
@@ -117,6 +146,7 @@ export default class extends Controller {
     if (count === 0) {
       this.routeEmptyTarget.hidden = false
       this.routeBodyTarget.hidden = true
+      if (this.hasCopyRouteLinkTarget) this.copyRouteLinkTarget.disabled = true
       return
     }
     this.routeEmptyTarget.hidden = true
@@ -137,6 +167,7 @@ export default class extends Controller {
     this.routeDaysTarget.textContent =
       count <= 4 ? "Media jornada" :
       count <= 7 ? "1 día completo" : "2+ días"
+    if (this.hasCopyRouteLinkTarget) this.copyRouteLinkTarget.disabled = false
   }
 
   _escape(s) {
